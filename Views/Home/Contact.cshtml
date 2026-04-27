@@ -1,0 +1,107 @@
+﻿@{
+    ViewBag.Title = "Contact";
+}
+
+
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+
+<form id="mainForm" method="post" action="/home/uploaddocument" enctype="multipart/form-data">
+
+    <input class="form-control" type="email" name="email" readonly value="@ViewBag.email" />
+
+    <div id="document">
+
+        <div class="row category-row mb-2">
+            <label class="form-label">Document</label>
+
+            <div class="col-sm-12 d-flex">
+
+                <select name="board[]" class="form-control mx-1">
+                    <option value="0">Choose Board</option>
+                    <option value="10th">10th</option>
+                    <option value="12th">12th</option>
+                    <option value="Diploma">Diploma</option>
+                </select>
+
+                <input class="form-control mx-1 marks" type="number" placeholder="Total Marks" name="marks[]" />
+
+                <input class="form-control mx-1 obtained" type="number" placeholder="Obtained Marks" name="obtained[]" />
+
+                <input class="form-control mx-1 percentage" type="text" placeholder="%" readonly name="percent[]" />
+
+                <input class="form-control mx-1 fileInput" type="file" name="document" disabled />
+
+                <span class="addRow btn btn-success mx-1">+</span>
+
+            </div>
+        </div>
+
+    </div>
+
+    <input type="submit" class="btn btn-success mt-2" value="Upload" />
+</form>
+
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+<script>
+    $(document).on("click", ".addRow", function () {
+
+        var newRow = `
+    <div class="row category-row mb-2">
+        <div class="col-sm-12 d-flex">
+
+            <select name="board[]" class="form-control mx-1">
+                <option value="0">Choose Board</option>
+                <option value="10th">10th</option>
+                <option value="12th">12th</option>
+                <option value="Diploma">Diploma</option>
+            </select>
+
+            <input class="form-control mx-1 marks" type="number" placeholder="Total Marks" name="marks[]" />
+
+            <input class="form-control mx-1 obtained" type="number" placeholder="Obtained Marks" name="obtained[]" />
+
+            <input class="form-control mx-1 percentage" type="text" placeholder="%" readonly name="percent[]" />
+
+            <input class="form-control mx-1 fileInput" type="file" name="document" disabled />
+
+            <button type="button" class="btn btn-danger removeRow">X</button>
+
+        </div>
+    </div>`;
+
+        $("#document").append(newRow);
+    });
+
+
+
+    $(document).on("click", ".removeRow", function () {
+        $(this).closest(".category-row").remove();
+    });
+
+    $(document).on("input", ".marks, .obtained", function () {
+
+        var row = $(this).closest(".category-row");
+
+        var marks = parseFloat(row.find(".marks").val());
+        var obtained = parseFloat(row.find(".obtained").val());
+
+        if (!isNaN(marks) && !isNaN(obtained) && marks > 0) {
+
+             var percent = (marks * 100) / obtained;
+
+            row.find(".percentage").val(percent.toFixed(2) + "%");
+
+            // check (PASS = 33%)
+            if (percent >= 33) {
+                    row.find(".fileInput").prop("disabled", false);
+            } else {
+                row.find(".fileInput").prop("disabled", true).val("");
+            }
+        }
+        else {
+            row.find(".percentage").val("");
+             row.find(".fileInput").prop("disabled", true).val("");
+        }
+    });   
+
+</script> 

@@ -1,0 +1,201 @@
+﻿<style>
+    .col-sm-4 {
+        margin: 10px 0px;
+    }
+
+    .otp-modal {
+        position: fixed;
+        left: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+        .otp-modal .panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 6px;
+            width: 320px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+</style>
+
+
+<div class="container">
+    <div class="card">
+        <div class="card-body">
+            <form id="mainForm" method="post" action="/home/savedata">
+                <input type="hidden" name="otpVerified" id="otpVerified" value="false" />
+                <div class="row">
+
+                    <div class="col-sm-4">
+                        <label class="form-label">User Name</label>
+                        <input class="form-control" type="text" name="username" placeholder="Enter Your Name....." />
+                    </div>
+
+                    <div class="col-sm-4">
+                        <label class="form-label">Date Of Birth</label>
+                        <input class="form-control" type="date" name="dob" />
+                    </div>
+
+                    <div class="col-sm-4">
+                        <label class="form-label">Mobile</label>
+                        <input class="form-control" type="tel" name="mobile" id="mobile" placeholder="Enter Your Mobile....." />
+                    </div>
+
+                    <div class="col-sm-4">
+                        <label class="form-label">Gendor</label>
+                        <select class="form-select" name="gender">
+                            <option value="0" selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Femail">Female</option>
+                            <option value="other">other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-4 ">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" name="email" id="email" placeholder="Enter Your Email....." />
+                    </div>
+
+
+                    <div class="col-sm-4 ">
+                        <input class="form-control" type="hidden" name="password" id="genpwd" placeholder="Enter Your Email....." />
+                    </div>
+
+
+                    <div class="col-sm-4 ">
+                        <button type="submit" class="btn btn-success">Submit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<a href="/home/login" class="btn btn-outline-success m-3">Login</a>
+
+<!-- OTP modal -->
+<div id="otpModal" class="otp-modal">
+    <div class="panel">
+        <h5>Enter OTP</h5>
+        <p id="otpMessage">We have sent an OTP to your mobile/email.</p>
+        <input id="otpInput" class="form-control" type="text" placeholder="Enter OTP" />
+        <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+            <button id="verifyOtpBtn" class="btn btn-primary">Verify</button>
+            <button id="cancelOtpBtn" class="btn btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var form = document.getElementById('mainForm');
+        var otpModal = document.getElementById('otpModal');
+        var otpInput = document.getElementById('otpInput');
+        var verifyBtn = document.getElementById('verifyOtpBtn');
+        var cancelBtn = document.getElementById('cancelOtpBtn');
+        var otpVerifiedField = document.getElementById('otpVerified');
+        var genpwdField = document.getElementById('genpwd');
+
+        function showModal(message) {
+            var msg = document.getElementById('otpMessage');
+            if (message) msg.textContent = message;
+            otpInput.value = '';
+            otpModal.style.display = 'flex';
+            otpInput.focus();
+        }
+
+        function hideModal() {
+            otpModal.style.display = 'none';
+        }
+
+        function generatePassword(password) {
+            return fetch('/home/genpwd', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: password })
+            }).then(function (r) { return r.json(); });
+        }
+
+
+        function sendOtp(contact) {
+            return fetch('/home/sendotp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(contact)
+            }).then(function (r) { return r.json(); });
+        }
+
+        function verifyOtp(payload) {
+            return fetch('/home/verifyotp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(function (r) { return r.json(); });
+        }
+
+        form.addEventListener('submit', function (e) {
+            if (otpVerifiedField.value === 'true') return;
+
+            e.preventDefault();
+
+            var mobile = document.getElementById('mobile').value;
+            var email = document.getElementById('email').value;
+
+            if (!mobile && !email) {
+                alert('Please enter mobile or email to receive OTP.');
+                return;
+            }
+
+            sendOtp({ mobile: mobile, email: email })
+                .then(function (res) {
+                    if (res && res.success) {
+                        if (res.debugOtp) {
+                            alert('OTP: ' + res.debugOtp);
+                        }
+                        showModal(res.message || 'We sent an OTP. Please enter it to verify.');
+                    } else {
+                        alert((res && res.message) || 'Failed to send OTP.');
+                    }
+                }).catch(function () {
+                    alert('Unable to send OTP. Check your network or server.');
+                });
+        });
+
+        verifyBtn.addEventListener('click', function () {
+            var code = otpInput.value.trim();
+            if (!code) { alert('Enter OTP'); return; }
+
+            var mobile = document.getElementById('mobile').value;
+            var email = document.getElementById('email').value;
+
+            verifyOtp({ mobile: mobile, email: email, otp: code })
+                .then(function (res) {
+                    if (res && res.success) {
+                        otpVerifiedField.value = 'true';
+                        hideModal();
+                        form.submit();
+                    } else {
+                        alert((res && res.message) || 'OTP verification failed.');
+                    }
+                }).catch(function () {
+                    alert('Unable to verify OTP.');
+                });
+        });
+
+        cancelBtn.addEventListener('click', function () { hideModal(); });
+
+
+        otpModal.addEventListener('click', function (e) { if (e.target === otpModal) hideModal(); });
+    })();
+
+</script>
+
+

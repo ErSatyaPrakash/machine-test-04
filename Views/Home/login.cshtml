@@ -1,0 +1,31 @@
+﻿
+@{
+    ViewBag.Title = "login";
+}
+
+<form id="mainForm" method="post" action="/home/login">
+  
+    <div class="row">
+
+       
+        <div class="col-sm-4 ">
+            <label class="form-label">Email</label>
+            <input class="form-control" type="email" name="email" id="email" placeholder="Enter Your Email....." />
+        </div>
+
+
+        <div class="col-sm-4 ">
+            <label class="form-label">Password</label>
+            <input class="form-control" type="password" name="password" id="genpwd" placeholder="Enter Your Password....." />
+        </div>
+
+
+        <div class="col-sm-4 ">
+            <button type="submit" class="btn btn-success" style="
+    margin: 27px 0px;
+">
+                Login here..
+            </button>
+        </div>
+    </div>
+</form>
